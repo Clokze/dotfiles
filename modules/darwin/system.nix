@@ -3,8 +3,11 @@
   system.stateVersion = 5;
   nixpkgs.hostPlatform = "aarch64-darwin";
 
-  # Enable flakes + nix-command.
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # This machine uses Determinate Nix, which manages the Nix installation via
+  # its own daemon. Tell nix-darwin not to manage Nix (required, else activation
+  # aborts). Determinate already enables flakes + nix-command, so we don't set
+  # nix.settings here (they'd be ineffective with nix.enable = false).
+  nix.enable = false;
 
   # Let nix-darwin manage the zsh shell integration (PATH etc.). We keep our own .zshrc.
   programs.zsh.enable = true;
