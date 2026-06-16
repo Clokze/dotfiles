@@ -24,7 +24,10 @@
       "reattach-to-user-namespace"
       "pngpaste"
       "azure-cli"
-      "mas"
+      # NOTE: 'mas' intentionally NOT listed. nix-darwin's homebrew module ships
+      # its own pinned mas (6.0.1) for the bundle step. Installing Homebrew's mas
+      # (7.0.0) shadows it on PATH, and 7.0's reworked `install` semantics fail
+      # for already-installed apps, aborting the whole bundle.
     ];
 
     casks = [
