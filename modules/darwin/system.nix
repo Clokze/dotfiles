@@ -12,6 +12,13 @@
   # Let nix-darwin manage the zsh shell integration (PATH etc.). We keep our own .zshrc.
   programs.zsh.enable = true;
 
+  # Keyboard modifier remap: Caps Lock -> Escape (matches this machine's
+  # com.apple.keyboard.modifiermapping: Src 0x700000039 -> Dst 0x700000029).
+  system.keyboard = {
+    enableKeyMapping = true;
+    remapCapsLockToEscape = true;
+  };
+
   fonts.packages = [ ];  # fonts come via Homebrew casks (nerd fonts) in homebrew.nix
 
   # All values below were read from this machine (macbook-work) and verified to
