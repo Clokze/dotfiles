@@ -1,0 +1,13 @@
+# Nix
+result
+result-*
+
+# Local / secret overrides (never commit)
+*.local
+secrets.local.nix
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
