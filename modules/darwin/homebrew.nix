@@ -68,38 +68,34 @@
       "setapp"
     ];
 
-    # Mac App Store apps are NOT managed here. `brew bundle` (which nix-darwin
-    # invokes) installs mas apps via Homebrew's `mas`, and Homebrew keeps
-    # reinstalling mas 7.0.0, whose reworked `install` fails on already-installed
-    # apps and aborts the entire bundle. All these apps are already installed;
-    # managing them via Nix is currently more trouble than it's worth (Apple has
-    # repeatedly broken the mas CLI). On a NEW machine, install them manually from
-    # the App Store (like Xcode/Setapp). Reference list kept below for that purpose.
-    #
-    # masApps = {
-    #   "1Password for Safari" = 1569813296;
-    #   "Amphetamine" = 937984704;
-    #   "AdGuard Mini" = 1440147259;
-    #   "Consent-O-Matic" = 1606897889;
-    #   "Numbers" = 409203825;
-    #   "Pages" = 409201541;
-    #   "Keynote" = 409183694;
-    #   "WireGuard" = 1451685025;
-    #   "iHosts" = 1102004240;
-    #   "Windows App" = 1295203466;
-    #   "Darkroom" = 953286746;
-    #   "Gyroflow" = 6447994244;
-    #   "GarageBand" = 682658836;
-    #   "Goodnotes" = 1444383602;
-    #   "Divvy" = 413857545;
-    #   "FruitJuice" = 671736912;
-    #   "Noir" = 1592917505;
-    #   "ScreenBrush" = 1233965871;
-    #   "Keystroke Pro" = 1572206224;
-    #   "PPTControl Desktop" = 1627913245;
-    #   "Microsoft To Do" = 1274495053;
-    #   "Discovery" = 1381004916;
-    #   "Raycast Companion" = 6738274497;
-    # };
+    # Mac App Store apps. brew bundle (invoked by nix-darwin) installs these via
+    # `mas`. nix-darwin ships mas 6.0.1, which handles already-installed apps
+    # correctly; Homebrew's mas 7.0.0 must NOT be installed (it shadows 6.0.1 and
+    # fails the bundle), so 'mas' is intentionally absent from `brews` above.
+    masApps = {
+      "1Password for Safari" = 1569813296;
+      "Amphetamine" = 937984704;
+      "AdGuard Mini" = 1440147259;
+      "Consent-O-Matic" = 1606897889;
+      "Numbers" = 409203825;
+      "Pages" = 409201541;
+      "Keynote" = 409183694;
+      "WireGuard" = 1451685025;
+      "iHosts" = 1102004240;
+      "Windows App" = 1295203466;
+      "Darkroom" = 953286746;
+      "Gyroflow" = 6447994244;
+      "GarageBand" = 682658836;
+      "Goodnotes" = 1444383602;
+      "Divvy" = 413857545;
+      "FruitJuice" = 671736912;
+      "Noir" = 1592917505;
+      "ScreenBrush" = 1233965871;
+      "Keystroke Pro" = 1572206224;
+      "PPTControl Desktop" = 1627913245;
+      "Microsoft To Do" = 1274495053;
+      "Discovery" = 1381004916;
+      "Raycast Companion" = 6738274497;
+    };
   };
 }
