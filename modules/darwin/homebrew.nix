@@ -51,8 +51,8 @@
       "nvidia-geforce-now"
       "hstracker"
       "viscosity"
-      # Dev / virtualization kept
-      "vagrant"
+      # Dev / virtualization kept (vagrant dropped: moved to untrusted
+      # hashicorp/tap; rancher/lima/qemu/podman cover VM/container needs)
       "rancher"
       # Additional keepers (user-curated from currently-installed set)
       "chromium"
