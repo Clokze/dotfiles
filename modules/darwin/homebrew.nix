@@ -3,14 +3,8 @@
   homebrew = {
     enable = true;
     onActivation = {
-      # autoUpdate=false is REQUIRED: with auto-update on, brew bundle runs a full
-      # update cycle and then shells out to mas to verify each App Store app, which
-      # hits mas 7.0.0's broken `mas info` lookup ("No apps found for ADAM ID") and
-      # fails the whole bundle. With it off, brew bundle uses its cheap
-      # "already installed -> skip" path, which works. Run updates deliberately
-      # via `just update` / `brew update` instead.
-      autoUpdate = false;
-      upgrade = false;
+      autoUpdate = true;
+      upgrade = true;
       cleanup = "none";  # Phase A: don't remove unlisted pkgs on first switch.
                          # Flip to "zap" once the keep-list is fully curated.
     };

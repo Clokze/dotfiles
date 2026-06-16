@@ -38,6 +38,23 @@
   # /etc/pam.d/sudo_local, which survives macOS updates (unlike editing sudo directly).
   security.pam.services.sudo_local.touchIdAuth = true;
 
+  # Pin Homebrew's `mas` to the working nixpkgs build (6.0.1). `brew bundle`
+  # auto-installs the latest mas (7.0.0), whose `mas info` lookup is broken and
+  # fails the whole bundle for already-installed App Store apps. Before the
+  # homebrew activation runs, overwrite /opt/homebrew/bin/mas with a symlink to
+  # the working nix mas and pin it so `brew upgrade` won't replace it.
+  # `brew bundle` auto-installs the latest mas (7.0.0), whose `mas info` lookup is
+  # broken and fails the bundle for already-installed App Store apps. preActivation
+  # runs (as root) right before the Homebrew step, so we point /opt/homebrew/bin/mas
+  # at the working nixpkgs mas (6.0.1) just in time for the bundle's mas-app step.
+  # If brew later reinstalls 7.0.0, the next switch re-applies this.
+  system.activationScripts.preActivation.text = ''
+    if [ -d /opt/homebrew/bin ]; then
+      echo "pointing Homebrew mas -> ${pkgs.mas}/bin/mas (6.0.1)" >&2
+      ln -sf "${pkgs.mas}/bin/mas" /opt/homebrew/bin/mas
+    fi
+  '';
+
   fonts.packages = [ ];  # fonts come via Homebrew casks (nerd fonts) in homebrew.nix
 
   # All values below were read from this machine (macbook-work) and verified to
