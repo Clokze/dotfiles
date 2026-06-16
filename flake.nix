@@ -43,6 +43,25 @@
         ];
       };
 
-      homeConfigurations = { };
+      darwinConfigurations.macbook-personal = nix-darwin.lib.darwinSystem {
+        system = darwinSystem;
+        specialArgs = { inherit inputs; };
+        modules = [
+          home-manager.darwinModules.home-manager
+          nix-homebrew.darwinModules.nix-homebrew
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = { inherit inputs; };
+          }
+          ./hosts/macbook-personal.nix
+        ];
+      };
+
+      homeConfigurations.linux-desktop = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages."x86_64-linux";
+        extraSpecialArgs = { inherit inputs; };
+        modules = [ ./hosts/linux-desktop.nix ];
+      };
     };
 }
