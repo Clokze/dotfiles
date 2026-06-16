@@ -19,6 +19,10 @@
     remapCapsLockToEscape = true;
   };
 
+  # Authenticate `sudo` with Touch ID (incl. in the terminal). nix-darwin manages
+  # /etc/pam.d/sudo_local, which survives macOS updates (unlike editing sudo directly).
+  security.pam.services.sudo_local.touchIdAuth = true;
+
   fonts.packages = [ ];  # fonts come via Homebrew casks (nerd fonts) in homebrew.nix
 
   # All values below were read from this machine (macbook-work) and verified to
