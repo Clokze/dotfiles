@@ -12,6 +12,21 @@
   # Let nix-darwin manage the zsh shell integration (PATH etc.). We keep our own .zshrc.
   programs.zsh.enable = true;
 
+  # nix-darwin's /etc/zshrc runs `brew shellenv`, which invokes macOS path_helper
+  # and rebuilds PATH from /etc/paths(.d), dropping the Nix profile dirs. This
+  # snippet is appended to /etc/zshrc AFTER that line, so it restores Nix paths
+  # to the front for every interactive shell, system-wide and reproducibly.
+  programs.zsh.interactiveShellInit = ''
+    for _nixbin in \
+      "$HOME/.nix-profile/bin" \
+      "/etc/profiles/per-user/$USER/bin" \
+      "/run/current-system/sw/bin" \
+      "/nix/var/nix/profiles/default/bin"; do
+      [[ -d "$_nixbin" ]] && export PATH="$_nixbin:$PATH"
+    done
+    unset _nixbin
+  '';
+
   # Keyboard modifier remap: Caps Lock -> Escape (matches this machine's
   # com.apple.keyboard.modifiermapping: Src 0x700000039 -> Dst 0x700000029).
   system.keyboard = {
