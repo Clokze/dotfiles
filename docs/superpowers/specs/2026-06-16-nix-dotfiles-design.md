@@ -110,9 +110,9 @@ lazygit, lazydocker, podman, qemu, lima` …
   font-meslo-lg-nerd-font, font-iosevka, discord, whatsapp, spotify, steam,
   battle-net, iina, obs, parsec, nvidia-geforce-now, hstracker, viscosity`.
 - **Personal-only (`macbook-personal`):** `telegram, tidal, plex`.
-- **Removed entirely:** `boom-3d, shadow, adium, evernote`.
-- **Flag for review (possibly stale):** `gotomeeting, vagrant, rancher,
+- **Removed entirely:** `boom-3d, shadow, adium, evernote, gotomeeting,
   wine-stable`.
+- **Kept on brew (dev/virtualization):** `vagrant, rancher`.
 
 ### mas apps → nix-managed (`masApps`)
 
@@ -123,8 +123,7 @@ lazygit, lazydocker, podman, qemu, lima` …
   Raycast Companion`.
 - **Removed entirely:** `Airmail`.
 - **Personal-only:** none (all mas apps are core).
-- **Flag:** `Xcode` — huge/slow via mas; recommend manual install, listed but
-  commented.
+- **Xcode:** manual install (not declared via mas — huge/slow). Noted in README.
 
 ## Terminal
 
@@ -200,12 +199,15 @@ Done natively immediately (low-risk, HM does these better than raw files):
 
 ## Open items for user review
 
-1. Approve final CLI package list (nixpkgs vs brew splits, esp. flagged items).
-2. Confirm which remaining flagged-as-stale apps to drop (`gotomeeting`,
-   `vagrant`, `rancher`, `wine-stable`).
-3. Decide Xcode handling (manual vs mas).
+1. Approve the final CLI package list (exact nixpkgs vs brew splits) during
+   implementation — to be confirmed against the full `brew leaves` snapshot.
 
-**Resolved:** `reattach-to-user-namespace` kept; core casks expanded to include
-`discord, whatsapp, spotify, steam, battle-net, iina, obs, parsec,
-nvidia-geforce-now, hstracker, viscosity`; `boom-3d, shadow, adium, evernote`
-removed.
+**Resolved:**
+- `reattach-to-user-namespace` kept (brew).
+- Core casks expanded: `discord, whatsapp, spotify, steam, battle-net, iina,
+  obs, parsec, nvidia-geforce-now, hstracker, viscosity`.
+- Casks removed: `boom-3d, shadow, adium, evernote, gotomeeting, wine-stable`.
+- Casks kept on brew: `vagrant, rancher`.
+- mas: all apps core; `Airmail` removed.
+- Personal-only casks: `telegram, tidal, plex`.
+- Xcode: manual install (not via mas).
