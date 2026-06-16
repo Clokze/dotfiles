@@ -28,8 +28,21 @@
       darwinSystem = "aarch64-darwin";
     in
     {
-      # Filled in by later tasks.
-      darwinConfigurations = { };
+      darwinConfigurations.macbook-work = nix-darwin.lib.darwinSystem {
+        system = darwinSystem;
+        specialArgs = { inherit inputs; };
+        modules = [
+          home-manager.darwinModules.home-manager
+          nix-homebrew.darwinModules.nix-homebrew
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = { inherit inputs; };
+          }
+          ./hosts/macbook-work.nix
+        ];
+      };
+
       homeConfigurations = { };
     };
 }

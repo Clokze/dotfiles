@@ -18,7 +18,7 @@
     # Network
     wget curl mosh mtr nmap iperf3 websocat httpie
     # Kubernetes / cloud-native
-    kubectl kubectx helm stern k6 minikube
+    kubectl kubectx kubernetes-helm stern k6 minikube
     # Build / lang toolchain (non-version-manager)
     cmake meson ninja gnumake
     # Containers / VMs
