@@ -1,0 +1,94 @@
+{ ... }:
+{
+  homebrew = {
+    enable = true;
+    onActivation = {
+      autoUpdate = true;
+      cleanup = "zap";   # remove anything not listed (full reproducibility)
+      upgrade = true;
+    };
+    global.brewfile = true;
+
+    taps = [
+      "teamookla/speedtest"
+    ];
+
+    # Formulae intentionally NOT migrated to nixpkgs (version managers, macOS-only, heavy).
+    brews = [
+      "asdf"
+      "pyenv"
+      "pyenv-virtualenv"
+      "rbenv"
+      "nvm"
+      "reattach-to-user-namespace"
+      "pngpaste"
+      "azure-cli"
+      "mas"
+    ];
+
+    casks = [
+      # Core tooling
+      "1password"
+      "1password-cli"
+      "raycast"
+      "iterm2"
+      "visual-studio-code"
+      "sublime-text"
+      "sublime-merge"
+      "google-chrome"
+      "font-meslo-lg-nerd-font"
+      "font-iosevka"
+      # Comms / media / games (core per user decision)
+      "discord"
+      "whatsapp"
+      "spotify"
+      "steam"
+      "battle-net"
+      "iina"
+      "obs"
+      "parsec"
+      "nvidia-geforce-now"
+      "hstracker"
+      "viscosity"
+      # Dev / virtualization kept
+      "vagrant"
+      "rancher"
+      # Additional keepers (user-curated from currently-installed set)
+      "chromium"
+      "postman"
+      "gcloud-cli"
+      "daisydisk"
+      "dash"
+      "fantastical"
+      "miro"
+      "mumble"
+      "setapp"
+    ];
+
+    masApps = {
+      "1Password for Safari" = 1569813296;
+      "Amphetamine" = 937984704;
+      "AdGuard Mini" = 1440147259;
+      "Consent-O-Matic" = 1606897889;
+      "Numbers" = 409203825;
+      "Pages" = 409201541;
+      "Keynote" = 409183694;
+      "WireGuard" = 1451685025;
+      "iHosts" = 1102004240;
+      "Windows App" = 1295203466;
+      "Darkroom" = 953286746;
+      "Gyroflow" = 6447994244;
+      "GarageBand" = 682658836;
+      "Goodnotes" = 1444383602;
+      "Divvy" = 413857545;
+      "FruitJuice" = 671736912;
+      "Noir" = 1592917505;
+      "ScreenBrush" = 1233965871;
+      "Keystroke Pro" = 1572206224;
+      "PPTControl Desktop" = 1627913245;
+      "Microsoft To Do" = 1274495053;
+      "Discovery" = 1381004916;
+      "Raycast Companion" = 6738274497;
+    };
+  };
+}
