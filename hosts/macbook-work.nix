@@ -16,6 +16,10 @@
 
   users.users.arcade.home = "/Users/arcade";
 
+  # If home-manager wants to manage a file that already exists unmanaged, move
+  # the existing one aside instead of aborting the whole activation.
+  home-manager.backupFileExtension = "before-nix";
+
   home-manager.users.arcade = { ... }: {
     imports = [ ../modules/shared ];
     home.username = "arcade";
