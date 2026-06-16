@@ -598,6 +598,16 @@ Create `~/Documents/playground/dotfiles/modules/darwin/homebrew.nix`. These are 
       # Dev / virtualization kept
       "vagrant"
       "rancher"
+      # Additional keepers (user-curated from currently-installed set)
+      "chromium"
+      "postman"
+      "gcloud-cli"
+      "daisydisk"
+      "dash"
+      "fantastical"
+      "miro"
+      "mumble"
+      "setapp"
     ];
 
     masApps = {
@@ -629,7 +639,7 @@ Create `~/Documents/playground/dotfiles/modules/darwin/homebrew.nix`. These are 
 }
 ```
 
-NOTE: `cleanup = "zap"` removes brew packages/casks NOT listed here. The first switch will therefore want to remove your currently-installed-but-unlisted casks (chromium, postman, warp, wezterm, etc.). During execution, REVIEW the dry-run diff in Task 9 Step 2 before applying. If you want to keep extras, add them to `casks`/`brews` or change to `cleanup = "none"` for the first run.
+NOTE: `cleanup = "zap"` removes brew packages/casks NOT listed here — this is the intended end state (full reproducibility). The user has curated the keep-list above (core + the "additional keepers" block). Casks that will therefore be REMOVED on first switch include: `warp, wezterm, db-browser-for-sqlite, transmission, vnc-viewer, android-sdk, temurin, mactex-no-gui, ngrok, openscad, parsec`(if not core)`, gstreamer-runtime, paragon-ntfs, android-platform-tools, gcloud-cli`(superseded by google-cloud-sdk?)`, adobe-creative-cloud, alfred`. During execution, the dry-build (Task 9 Step 4) prints the exact removal set — the human reviews it at the live-switch pause (Task 10) before anything is applied. Do NOT change `cleanup`; if the human wants to keep a flagged item, it gets added to this list at the Task 10 pause.
 
 - [ ] **Step 3: Write `modules/darwin/default.nix`**
 
