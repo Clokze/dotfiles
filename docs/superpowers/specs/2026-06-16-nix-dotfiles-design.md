@@ -99,8 +99,7 @@ lazygit, lazydocker, podman, qemu, lima` …
   nix-darwin; stop calling directly).
 - **Version managers — keep on brew for now:** `nvm`, `pyenv`,
   `pyenv-virtualenv`, `rbenv`, `asdf`. (Phase E migrates to devshells.)
-- **macOS-specific:** `reattach-to-user-namespace` (or drop — modern tmux rarely
-  needs it), `pngpaste`.
+- **macOS-specific:** `reattach-to-user-namespace` (keep), `pngpaste`.
 - **Heavy/awkward in nixpkgs — keep on brew:** `azure-cli`, gcloud (cask),
   `mactex`.
 
@@ -108,12 +107,12 @@ lazygit, lazydocker, podman, qemu, lima` …
 
 - **Core (all Macs):** `1password, 1password-cli, raycast, iterm2,
   visual-studio-code, sublime-text, sublime-merge, google-chrome,
-  font-meslo-lg-nerd-font, font-iosevka`.
-- **Personal-only (`macbook-personal`):** `discord, telegram, whatsapp, spotify,
-  tidal, steam, battle-net, plex, iina, obs, boom-3d, parsec, shadow,
-  nvidia-geforce-now, hstracker`.
-- **Flag for review (possibly stale):** `adium, evernote, gotomeeting, vagrant,
-  rancher, viscosity, wine-stable`.
+  font-meslo-lg-nerd-font, font-iosevka, discord, whatsapp, spotify, steam,
+  battle-net, iina, obs, parsec, nvidia-geforce-now, hstracker, viscosity`.
+- **Personal-only (`macbook-personal`):** `telegram, tidal, plex`.
+- **Removed entirely:** `boom-3d, shadow, adium, evernote`.
+- **Flag for review (possibly stale):** `gotomeeting, vagrant, rancher,
+  wine-stable`.
 
 ### mas apps → nix-managed (`masApps`)
 
@@ -200,8 +199,11 @@ Done natively immediately (low-risk, HM does these better than raw files):
 ## Open items for user review
 
 1. Approve final CLI package list (nixpkgs vs brew splits, esp. flagged items).
-2. Confirm core vs personal cask/mas split.
-3. Confirm which flagged-as-stale apps to drop (`adium`, `evernote`,
-   `gotomeeting`, `vagrant`, `rancher`, `viscosity`, `wine-stable`).
-4. Decide on `reattach-to-user-namespace` (keep vs drop).
-5. Decide Xcode handling (manual vs mas).
+2. Confirm which remaining flagged-as-stale apps to drop (`gotomeeting`,
+   `vagrant`, `rancher`, `wine-stable`).
+3. Decide Xcode handling (manual vs mas).
+
+**Resolved:** `reattach-to-user-namespace` kept; core casks expanded to include
+`discord, whatsapp, spotify, steam, battle-net, iina, obs, parsec,
+nvidia-geforce-now, hstracker, viscosity`; `boom-3d, shadow, adium, evernote`
+removed.
