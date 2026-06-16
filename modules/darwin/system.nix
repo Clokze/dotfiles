@@ -14,23 +14,53 @@
 
   fonts.packages = [ ];  # fonts come via Homebrew casks (nerd fonts) in homebrew.nix
 
+  # All values below were read from this machine (macbook-work) and verified to
+  # match its live `defaults`, so applying them is a no-op here and reproduces
+  # the same behavior on a new machine.
   system.defaults = {
     NSGlobalDomain = {
+      # Keyboard
       KeyRepeat = 2;
       InitialKeyRepeat = 15;
       ApplePressAndHoldEnabled = false;
+      # Appearance
       AppleInterfaceStyle = "Dark";
-    };
-    finder = {
       AppleShowAllExtensions = true;
-      FXPreferredViewStyle = "Nlsv";
-      ShowPathbar = true;
+      # Text input substitutions
+      NSAutomaticCapitalizationEnabled = true;
+      NSAutomaticPeriodSubstitutionEnabled = false;
+      NSAutomaticSpellingCorrectionEnabled = false;
     };
+
     dock = {
       autohide = true;
       show-recents = false;
       mru-spaces = false;
+      tilesize = 56;
+      # Hot corner: bottom-right = Quick Note (14).
+      wvous-br-corner = 14;
     };
-    trackpad.Clicking = true;
+
+    finder = {
+      AppleShowAllExtensions = true;
+      FXPreferredViewStyle = "Nlsv";           # list view
+      ShowPathbar = true;
+      FXDefaultSearchScope = "SCcf";           # search current folder
+      NewWindowTarget = "Home";                # new windows open at ~ (PfHm)
+      FXEnableExtensionChangeWarning = false;
+      ShowHardDrivesOnDesktop = false;
+      ShowExternalHardDrivesOnDesktop = false;
+      ShowRemovableMediaOnDesktop = false;
+    };
+
+    trackpad = {
+      Clicking = true;                         # tap to click
+      TrackpadThreeFingerDrag = false;
+      TrackpadRightClick = true;
+    };
+
+    WindowManager = {
+      GloballyEnabled = false;                 # Stage Manager off
+    };
   };
 }
