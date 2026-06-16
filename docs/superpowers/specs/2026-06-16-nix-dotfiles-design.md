@@ -116,11 +116,13 @@ lazygit, lazydocker, podman, qemu, lima` …
 
 ### mas apps → nix-managed (`masApps`)
 
-- **Core:** `1Password for Safari, Amphetamine, AdGuard Mini, Consent-O-Matic,
-  Numbers, Pages, Keynote, WireGuard, iHosts, Windows App`.
-- **Personal:** `Airmail, Darkroom, Gyroflow, GarageBand, Goodnotes, Divvy,
-  FruitJuice, Noir, ScreenBrush, Keystroke Pro, PPTControl Desktop, Microsoft
-  To Do, Discovery, Raycast Companion`.
+- **Core (all Macs):** `1Password for Safari, Amphetamine, AdGuard Mini,
+  Consent-O-Matic, Numbers, Pages, Keynote, WireGuard, iHosts, Windows App,
+  Darkroom, Gyroflow, GarageBand, Goodnotes, Divvy, FruitJuice, Noir,
+  ScreenBrush, Keystroke Pro, PPTControl Desktop, Microsoft To Do, Discovery,
+  Raycast Companion`.
+- **Removed entirely:** `Airmail`.
+- **Personal-only:** none (all mas apps are core).
 - **Flag:** `Xcode` — huge/slow via mas; recommend manual install, listed but
   commented.
 
