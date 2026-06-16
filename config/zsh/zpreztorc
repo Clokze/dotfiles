@@ -1,0 +1,57 @@
+#
+# Prezto configuration
+#
+
+# Color output
+zstyle ':prezto:*:*' color 'yes'
+
+# Modules to load (order matters)
+# - Removed 'python' (pyenv handles this)
+# - Removed 'ruby', 'rails' (not actively used)
+# - Removed 'syntax-highlighting' (zinit loads fast-syntax-highlighting)
+# - Removed 'completion' (compinit runs manually in .zshrc)
+# - Removed 'homebrew' (brew shellenv already in .zprofile)
+# - Removed 'prompt' (starship replaces this)
+zstyle ':prezto:load' pmodule \
+  'tmux' \
+  'environment' \
+  'archive' \
+  'git' \
+  'osx' \
+  'rsync' \
+  'ssh' \
+  'terminal' \
+  'editor' \
+  'helper' \
+  'history' \
+  'directory' \
+  'spectrum' \
+  'utility'
+
+# Editor: vi keybindings
+zstyle ':prezto:module:editor' key-bindings 'vi'
+
+# macOS: Dash.app man pages
+zstyle ':prezto:module:osx:man' dash-keyword 'manpages'
+
+# SSH identities
+zstyle ':prezto:module:ssh:load' identities 'id_rsa' 'id_rsa2' 'id_github'
+
+# Syntax highlighting: warn on rm -rf
+zstyle ':prezto:module:syntax-highlighting' pattern \
+  'rm*-rf*' 'fg=white,bold,bg=red'
+
+# Terminal titles
+zstyle ':prezto:module:terminal' auto-title 'yes'
+zstyle ':prezto:module:terminal:window-title' format '%n@%m: %s'
+zstyle ':prezto:module:terminal:tab-title' format '%m: %s'
+zstyle ':prezto:module:terminal:multiplexer-title' format '%s'
+
+# Tmux
+zstyle ':prezto:module:tmux:auto-start' local 'yes'
+zstyle ':prezto:module:tmux:auto-start' remote 'yes'
+zstyle ':prezto:module:tmux:iterm' integrate 'no'
+zstyle ':prezto:module:tmux:session' name 'default'
+
+# Utility: safe file operations (confirm before overwrite/delete)
+zstyle ':prezto:module:utility' safe-ops 'yes'

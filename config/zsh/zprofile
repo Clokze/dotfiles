@@ -1,0 +1,128 @@
+#
+# Login shell environment — runs once per session.
+# Only environment variables and PATH setup. No aliases, no functions, no interactive features.
+#
+
+# --- Core environment ---
+
+export EDITOR='nvim'
+export VISUAL='nvim'
+export PAGER='less'
+export LESS='-F -g -i -M -R -S -w -X -z-4'
+
+if [[ -z "$LANG" ]]; then
+  export LANG='en_US.UTF-8'
+fi
+
+if [[ "$OSTYPE" == darwin* ]]; then
+  export BROWSER='open'
+fi
+
+# Less input preprocessor
+if (( $#commands[(i)lesspipe(|.sh)] )); then
+  export LESSOPEN="| /usr/bin/env $commands[(i)lesspipe(|.sh)] %s 2>&-"
+fi
+
+# --- PATH setup ---
+
+# Deduplicate path arrays
+typeset -gU cdpath fpath mailpath path
+
+# Base paths
+path=(
+  $HOME/.local/bin
+  $HOME/.cargo/bin
+  $HOME/bin
+  /usr/local/{bin,sbin}
+  $path
+)
+
+# --- Tool-specific environment ---
+
+# Go
+export GOPATH=$HOME/go
+export PATH=$PATH:$GOPATH/bin
+
+# Python (pyenv) — lazy loaded, full init deferred to first `pyenv` call
+export PYENV_ROOT=$HOME/.pyenv
+export PATH=$PYENV_ROOT/bin:$PYENV_ROOT/shims:$PATH
+
+pyenv() {
+  unfunction pyenv
+  eval "$(command pyenv init -)"
+  if command -v pyenv-virtualenv-init &>/dev/null; then
+    eval "$(pyenv virtualenv-init -)"
+  fi
+  pyenv "$@"
+}
+
+# Kubernetes
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+
+# FZF
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+
+# --- macOS-specific ---
+
+if [[ "$OSTYPE" == darwin* ]]; then
+  # Homebrew (ARM)
+  if [[ -f /opt/homebrew/bin/brew ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  fi
+
+  # Rosetta (x86) Homebrew
+  if [[ "$(arch)" == "i386" ]]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+    export HOMEBREW_CELLAR='/usr/local/Cellar'
+    export PATH="/usr/local/opt/curl/bin:$PATH"
+  fi
+
+  # macOS SDK paths
+  export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+  export CPATH=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include:/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk/usr/include/c++/v1
+
+  # Homebrew-installed tools
+  export PATH="/opt/homebrew/opt/curl/bin:$PATH"
+  export PATH="/usr/local/opt/llvm/bin:$PATH"
+  export PATH="/usr/local/opt/coreutils/libexec/gnubin:$PATH"
+  export PATH="/usr/local/opt/openjdk/libexec/openjdk.jdk/Contents/Home/bin:$PATH"
+
+  # Yarn
+  export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+
+  # asdf (version manager)
+  if [[ -f /opt/homebrew/opt/asdf/libexec/asdf.sh ]]; then
+    . /opt/homebrew/opt/asdf/libexec/asdf.sh
+  fi
+
+  # Cargo-installed binaries (resolved from ~/.tool-versions)
+  local _rust_version
+  _rust_version=$(awk '$1 == "rust" {print $2}' "$HOME/.tool-versions" 2>/dev/null)
+  [[ -n "$_rust_version" ]] && export PATH="$PATH:$HOME/.asdf/installs/rust/$_rust_version/bin"
+
+  # .NET Core SDK tools
+  [[ -f ~/.asdf/plugins/dotnet-core/set-dotnet-home.zsh ]] && . ~/.asdf/plugins/dotnet-core/set-dotnet-home.zsh
+  export PATH="$PATH:$HOME/.dotnet/tools"
+
+  # Google Cloud SDK
+  [[ -s /opt/homebrew/share/google-cloud-sdk/path.zsh.inc ]] && . /opt/homebrew/share/google-cloud-sdk/path.zsh.inc
+
+  # Rancher Desktop
+  export PATH="$HOME/.rd/bin:$PATH"
+
+  # Wasmtime
+  export WASMTIME_HOME="$HOME/.wasmtime"
+  export PATH="$WASMTIME_HOME/bin:$PATH"
+
+  # SSL key log
+  export SSLKEYLOGFILE=~/.ssl-key.log
+fi
+
+# --- Additional tools ---
+
+[[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
+[[ -d "$HOME/.antigravity/antigravity/bin" ]] && export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/arcade/.local/bin:$PATH"
