@@ -4,7 +4,8 @@
     enable = true;
     onActivation = {
       autoUpdate = true;
-      cleanup = "zap";   # remove anything not listed (full reproducibility)
+      cleanup = "none";  # Phase A: don't remove unlisted pkgs on first switch.
+                         # Flip to "zap" once the keep-list is fully curated.
       upgrade = true;
     };
     global.brewfile = true;
