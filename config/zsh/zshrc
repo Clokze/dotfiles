@@ -125,7 +125,8 @@ fi
 # ============================================================================
 
 # Editor / misc
-alias v='nvim'
+# `v` -> nvim is defined in the Functions section (the nvim wrapper that lazily
+# loads 1Password secrets), so it's not aliased here.
 alias watch='watch '          # trailing space: expand the *next* word as an alias
 
 # Modern replacements for built-in tools
@@ -165,3 +166,24 @@ update_k_alias() {
 }
 update_k_alias
 precmd_functions+=(update_k_alias)
+
+# --- Lazy 1Password secrets ---
+# Fetching these at login forces a Touch ID unlock on every new shell. Instead
+# load them on demand (the unlock happens only when something that needs them
+# runs). Idempotent: skips op if the vars are already set in this shell.
+# Never written to disk — fetched fresh into the env each session that needs them.
+load-anthropic-secrets() {
+  command -v op >/dev/null 2>&1 || return 0
+  [[ -n "$ANTHROPIC_API_KEY" ]] || \
+    export ANTHROPIC_API_KEY="$(op read 'op://Personal/ANTHROPIC_API_KEY/password' 2>/dev/null)"
+  [[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]] || \
+    export CLAUDE_CODE_OAUTH_TOKEN="$(op read 'op://Personal/CLAUDE_CODE_OAUTH_TOKEN/credential' 2>/dev/null)"
+}
+
+# Launch nvim with the Anthropic secrets loaded (for avante). Plain shells that
+# never open nvim never touch 1Password.
+nvim() {
+  load-anthropic-secrets
+  command nvim "$@"
+}
+alias v='nvim'  # ensure `v` goes through the wrapper too (override earlier alias)
