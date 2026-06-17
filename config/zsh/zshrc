@@ -113,8 +113,10 @@ command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
 command -v direnv &>/dev/null && eval "$(direnv hook zsh)"
 command -v atuin  &>/dev/null && eval "$(atuin init zsh)"
 
-# iTerm2 shell integration
-if [[ "$OSTYPE" == darwin* && -e "${HOME}/.iterm2_shell_integration.zsh" ]]; then
+# iTerm2 shell integration — only under iTerm. Guarded so it doesn't inject a
+# second set of OSC 133 prompt marks under Ghostty (whose own shell integration
+# tmux consumes natively); double-marking confuses prompt navigation.
+if [[ "$TERM_PROGRAM" == "iTerm.app" && -e "${HOME}/.iterm2_shell_integration.zsh" ]]; then
   source "${HOME}/.iterm2_shell_integration.zsh"
 fi
 
