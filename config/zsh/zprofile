@@ -66,29 +66,38 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 # ============================================================================
 
 if [[ "$OSTYPE" == darwin* ]]; then
-  # Homebrew (Apple Silicon)
-  [[ -f /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
+  # Homebrew — locate brew (Apple Silicon or Intel) and load its shellenv, which
+  # exports HOMEBREW_PREFIX/HOMEBREW_CELLAR/etc. Use $HOMEBREW_PREFIX below
+  # instead of hardcoding a prefix, so this is correct on both architectures.
+  for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x "$_brew" ]] && { eval "$("$_brew" shellenv)"; break; }
+  done
+  unset _brew
 
-  # Homebrew (Rosetta / x86) — only under an i386 shell
-  if [[ "$(arch)" == "i386" ]]; then
-    eval "$(/usr/local/bin/brew shellenv)"
-    export HOMEBREW_CELLAR='/usr/local/Cellar'
-    path=(/usr/local/opt/curl/bin $path)
+  # macOS SDK (for native compiles). Derive the path from xcrun so it tracks the
+  # installed Xcode/CLT version instead of hardcoding an SDK version that won't
+  # exist on another machine.
+  if (( $+commands[xcrun] )); then
+    local _sdkroot
+    _sdkroot=$(xcrun --show-sdk-path 2>/dev/null)
+    if [[ -n "$_sdkroot" ]]; then
+      export SDKROOT="$_sdkroot"
+      export CPATH="$_sdkroot/usr/include:$_sdkroot/usr/include/c++/v1"
+    fi
+    unset _sdkroot
   fi
-
-  # macOS SDK (for native compiles)
-  export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-  export CPATH="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include:/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk/usr/include/c++/v1"
 
   # Homebrew keg-only / override bins (highest priority among these is openjdk,
   # matching the original prepend order)
-  path=(
-    /usr/local/opt/openjdk/libexec/openjdk.jdk/Contents/Home/bin
-    /usr/local/opt/coreutils/libexec/gnubin
-    /usr/local/opt/llvm/bin
-    /opt/homebrew/opt/curl/bin
-    $path
-  )
+  if [[ -n "$HOMEBREW_PREFIX" ]]; then
+    path=(
+      $HOMEBREW_PREFIX/opt/openjdk/libexec/openjdk.jdk/Contents/Home/bin
+      $HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin
+      $HOMEBREW_PREFIX/opt/llvm/bin
+      $HOMEBREW_PREFIX/opt/curl/bin
+      $path
+    )
+  fi
 
   # Yarn global bins
   path=(
@@ -106,8 +115,8 @@ if [[ "$OSTYPE" == darwin* ]]; then
   )
 
   # Google Cloud SDK (PATH entries; completions are loaded in .zshrc)
-  [[ -s /opt/homebrew/share/google-cloud-sdk/path.zsh.inc ]] && \
-    . /opt/homebrew/share/google-cloud-sdk/path.zsh.inc
+  [[ -n "$HOMEBREW_PREFIX" && -s "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc" ]] && \
+    . "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc"
 fi
 
 # Extra tool bins (guarded — only added when present)
@@ -128,7 +137,8 @@ pyenv() {
 
 if [[ "$OSTYPE" == darwin* ]]; then
   # asdf
-  [[ -f /opt/homebrew/opt/asdf/libexec/asdf.sh ]] && . /opt/homebrew/opt/asdf/libexec/asdf.sh
+  [[ -n "$HOMEBREW_PREFIX" && -f "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.sh" ]] && \
+    . "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.sh"
 
   # Rust toolchain bin for the version pinned in ~/.tool-versions
   local _rust_version
