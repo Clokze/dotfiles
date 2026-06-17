@@ -13,9 +13,13 @@
     lazygit lazydocker
     # Editors / multiplexers
     neovim tmux tmuxinator
-    # NOTE: claude-code (and its ACP bridge) are intentionally NOT managed by
-    # Nix — installed via Anthropic's own installer so they self-update (nixpkgs
-    # lags behind). See scripts/bootstrap.sh. Both live under ~/.local/bin.
+    # ACP bridge for avante.nvim (translates ACP <-> the `claude` CLI). Managed by
+    # Nix: it's a stable protocol adapter in nixpkgs, so the "unfree + lags" reasons
+    # for keeping `claude` itself on Anthropic's installer don't apply here.
+    claude-agent-acp
+    # NOTE: `claude` (Claude Code CLI) itself is intentionally NOT managed by Nix
+    # — installed via Anthropic's installer so it self-updates (nixpkgs lags, and
+    # it's unfree). Lives at ~/.local/bin/claude. See scripts/bootstrap.sh.
     # System / monitoring
     htop btop bandwhich hyperfine
     # Network

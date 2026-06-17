@@ -150,15 +150,6 @@ if [[ "$OSTYPE" == darwin* ]]; then
 fi
 
 # ============================================================================
-# Secrets (1Password) — see .zshrc
-# ============================================================================
-#
-# Anthropic credentials are NOT fetched here. Fetching eagerly at login forces a
-# 1Password / Touch ID unlock on *every* new shell. Instead they're loaded
-# lazily by a wrapper (load-anthropic-secrets / the `nvim` function in .zshrc),
-# so the unlock only happens the first time something that needs them is run.
-
-# ============================================================================
 # Nix profile (MUST be last)
 #
 # `brew shellenv` above runs macOS `path_helper`, which rebuilds PATH from

@@ -3,40 +3,24 @@ return {
   event = "VeryLazy",
   version = false,
   opts = {
-    -- Default: drive the official Claude Code agent over ACP, which uses the
-    -- Claude subscription. This is the sanctioned way to use a Pro/Max sub from a
-    -- third-party editor — Anthropic bans direct subscription-OAuth in third-party
-    -- tools (avante's auth_type="max"), but driving the real `claude` binary via
-    -- ACP is allowed. avante ships a built-in "claude-code" ACP provider that
-    -- wraps the `claude` executable (the `claude-code-acp` bridge); we only
-    -- override its env to pass the subscription token + locate the binary.
+    -- Drive the official Claude Code agent over ACP. It wraps the local `claude`
+    -- executable, which is already logged in (Claude subscription) — so no API key
+    -- or OAuth token in the env is needed; auth rides the claude CLI's own session.
+    -- This is the sanctioned way to use a Pro/Max sub from a third-party editor
+    -- (Anthropic bans direct subscription-OAuth via avante's auth_type="max", but
+    -- driving the real `claude` binary via ACP is allowed).
     provider = "claude-code",
     acp_providers = {
       ["claude-code"] = {
-        command = "claude-code-acp", -- ACP bridge (npm @zed-industries/claude-code-acp)
+        command = "claude-agent-acp", -- ACP bridge (Nix: pkgs.claude-agent-acp)
         env = {
           NODE_NO_WARNINGS = "1",
           ACP_PATH_TO_CLAUDE_CODE_EXECUTABLE = vim.fn.exepath("claude"),
           ACP_PERMISSION_MODE = "acceptEdits",
-          -- Subscription auth: generated via `claude setup-token`, stored in
-          -- 1Password, loaded into the env by the .zshrc nvim wrapper.
-          CLAUDE_CODE_OAUTH_TOKEN = os.getenv("CLAUDE_CODE_OAUTH_TOKEN"),
         },
       },
     },
 
-    -- API-key providers kept available as a fallback (switch in-session with
-    -- :AvanteSwitchProvider). These use ANTHROPIC_API_KEY (pay-per-use).
-    providers = {
-      claude = {
-        endpoint = "https://api.anthropic.com",
-        model = "claude-sonnet-4-6",
-      },
-      claude_opus = {
-        __inherited_from = "claude",
-        model = "claude-opus-4-8",
-      },
-    },
     behaviour = {
       enable_claude_text_editor_tool_mode = true,
     },

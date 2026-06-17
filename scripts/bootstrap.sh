@@ -41,17 +41,11 @@ else
   echo "    claude present; run 'claude update' to upgrade."
 fi
 
-# ACP bridge for avante.nvim (separate npm package; keep current with npm -g).
-echo "==> Installing Claude Code ACP bridge (@zed-industries/claude-code-acp)"
-if command -v npm >/dev/null 2>&1; then
-  npm install -g @zed-industries/claude-code-acp
-else
-  echo "!! npm not found — install Node, then: npm install -g @zed-industries/claude-code-acp"
-fi
+# NOTE: avante.nvim's ACP bridge (claude-agent-acp) is managed by Nix
+# (pkgs.claude-agent-acp), installed by the switch above — no npm step needed.
 
 echo "==> Done. Open a new terminal."
 echo "==> Manual follow-ups:"
-echo "    - Install Xcode from the App Store (not managed by Nix)."
-echo "    - Generate the Claude subscription token: 'claude setup-token', then"
-echo "      store it in 1Password at op://Personal/CLAUDE_CODE_OAUTH_TOKEN."
+echo "    - Install Xcode + other App Store apps (not managed by Nix)."
+echo "    - Log into Claude: 'claude' / 'claude login' (avante's ACP rides this session)."
 echo "    - Log into Setapp to restore subscription apps."

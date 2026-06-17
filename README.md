@@ -16,9 +16,8 @@ Reproducible macOS/Linux setup via Nix (nix-darwin + home-manager).
    hash-addressable source — only Apple's authenticated store can), and the
    `mas` CLI is too brittle alongside Homebrew auto-update, so they're
    unmanaged. The list to reinstall is in `modules/darwin/homebrew.nix`.
-6. Claude subscription token (for avante's Claude Code ACP provider): run
-   `claude setup-token`, then store the result in 1Password at
-   `op://Personal/CLAUDE_CODE_OAUTH_TOKEN`.
+6. Log into Claude: run `claude` (or `claude login`). avante's Claude Code (ACP)
+   provider drives this logged-in CLI — no API key or token in the env needed.
 7. Log into Setapp to restore subscription apps (no CLI/declarative install).
 
 ## Daily use
@@ -34,11 +33,11 @@ Reproducible macOS/Linux setup via Nix (nix-darwin + home-manager).
 - `~/.ssh/config` is intentionally NOT managed by Nix (it holds tool-managed
   blocks + already points at the 1Password agent).
 - Git commits are signed via the 1Password SSH agent (`op-ssh-sign`).
-- Claude Code (`claude`) and its ACP bridge (`@zed-industries/claude-code-acp`,
-  used by avante.nvim) are installed via Anthropic's installer + npm, NOT Nix —
-  nixpkgs/brew lag behind. `claude` self-updates (`claude update`); update the
-  bridge with `npm update -g @zed-industries/claude-code-acp`. avante uses the
-  Claude subscription via this ACP bridge (sanctioned), with the API-key
-  providers as a fallback.
+- AI in nvim: avante.nvim uses the Claude subscription via its Claude Code (ACP)
+  provider, which drives the logged-in `claude` CLI (sanctioned — no API key).
+  - `claude` (Claude Code CLI) is NOT Nix-managed: installed via Anthropic's
+    installer, self-updates (`claude update`); it's unfree and nixpkgs lags.
+  - `claude-agent-acp` (the ACP bridge) IS Nix-managed (`pkgs.claude-agent-acp`)
+    — it's a stable adapter that's current in nixpkgs.
 - Homebrew is managed declaratively (`modules/darwin/homebrew.nix`) with
   `cleanup = "zap"` — anything not listed there is removed on `switch`.
