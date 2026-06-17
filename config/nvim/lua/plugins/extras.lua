@@ -7,6 +7,7 @@ return {
   { import = "lazyvim.plugins.extras.coding.yanky" },
   { import = "lazyvim.plugins.extras.coding.mini-surround" }, -- saiw" / sd" / sr"'
   { import = "lazyvim.plugins.extras.dap.core" }, -- debugging; lang DAP comes from the lang.* extras below
+  { import = "lazyvim.plugins.extras.test.core" }, -- neotest; lang adapters come from lang.go/python/rust
   { import = "lazyvim.plugins.extras.editor.fzf" },
   { import = "lazyvim.plugins.extras.editor.illuminate" },
   { import = "lazyvim.plugins.extras.editor.neo-tree" },

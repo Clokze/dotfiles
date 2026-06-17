@@ -6,6 +6,7 @@ return {
     spec = {
       { "<leader>c", group = "claude/code" },
       { "<leader>h", group = "harpoon" },
+      -- (<leader>t test, <leader>d debug groups come from the test/dap extras)
     },
   },
 }
