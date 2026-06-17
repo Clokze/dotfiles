@@ -1,34 +1,38 @@
 #
 # Login shell environment — runs once per session.
-# Only environment variables and PATH setup. No aliases, no functions, no interactive features.
+# Environment variables, PATH, and version-manager setup only.
+# No aliases, no interactive features (those live in .zshrc).
 #
 
-# --- Core environment ---
+# ============================================================================
+# Core environment
+# ============================================================================
 
 export EDITOR='nvim'
 export VISUAL='nvim'
 export PAGER='less'
 export LESS='-F -g -i -M -R -S -w -X -z-4'
 
-if [[ -z "$LANG" ]]; then
-  export LANG='en_US.UTF-8'
-fi
+[[ -z "$LANG" ]] && export LANG='en_US.UTF-8'
+[[ "$OSTYPE" == darwin* ]] && export BROWSER='open'
 
-if [[ "$OSTYPE" == darwin* ]]; then
-  export BROWSER='open'
-fi
-
-# Less input preprocessor
+# less input preprocessor (syntax-highlight/decompress piped input)
 if (( $#commands[(i)lesspipe(|.sh)] )); then
   export LESSOPEN="| /usr/bin/env $commands[(i)lesspipe(|.sh)] %s 2>&-"
 fi
 
-# --- PATH setup ---
+# ============================================================================
+# PATH
+#
+# `typeset -gU path` keeps the array de-duplicated, so prepending an entry
+# that already exists is a no-op. Order within each `path=( ... $path )`
+# block is front-to-back priority. The Nix block at the very end of this file
+# re-asserts the Nix profile after Homebrew's path_helper runs.
+# ============================================================================
 
-# Deduplicate path arrays
 typeset -gU cdpath fpath mailpath path
 
-# Base paths
+# Base
 path=(
   $HOME/.local/bin
   $HOME/.cargo/bin
@@ -37,106 +41,128 @@ path=(
   $path
 )
 
-# --- Tool-specific environment ---
-
-# Go
+# Language toolchains
 export GOPATH=$HOME/go
-export PATH=$PATH:$GOPATH/bin
-
-# Python (pyenv) — lazy loaded, full init deferred to first `pyenv` call
 export PYENV_ROOT=$HOME/.pyenv
-export PATH=$PYENV_ROOT/bin:$PYENV_ROOT/shims:$PATH
 
-pyenv() {
-  unfunction pyenv
-  eval "$(command pyenv init -)"
-  if command -v pyenv-virtualenv-init &>/dev/null; then
-    eval "$(pyenv virtualenv-init -)"
-  fi
-  pyenv "$@"
-}
+path=($GOPATH/bin $path)                       # Go: appended (lower priority)
+path=($PYENV_ROOT/bin $PYENV_ROOT/shims $path) # pyenv: prepended
 
-# Kubernetes
-export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+# Kubernetes (krew plugins)
+path=(${KREW_ROOT:-$HOME/.krew}/bin $path)
 
-# FZF
+# ============================================================================
+# Tool environment
+# ============================================================================
+
+# fzf — default file source (used by fzf widgets configured in .zshrc)
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 
-# --- macOS-specific ---
+# GPG — point gpg-agent at the controlling tty for pinentry
+[[ -t 0 ]] && export GPG_TTY=$(tty)
+
+# ============================================================================
+# macOS-specific
+# ============================================================================
 
 if [[ "$OSTYPE" == darwin* ]]; then
-  # Homebrew (ARM)
-  if [[ -f /opt/homebrew/bin/brew ]]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  fi
+  # Homebrew (Apple Silicon)
+  [[ -f /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
-  # Rosetta (x86) Homebrew
+  # Homebrew (Rosetta / x86) — only under an i386 shell
   if [[ "$(arch)" == "i386" ]]; then
     eval "$(/usr/local/bin/brew shellenv)"
     export HOMEBREW_CELLAR='/usr/local/Cellar'
-    export PATH="/usr/local/opt/curl/bin:$PATH"
+    path=(/usr/local/opt/curl/bin $path)
   fi
 
-  # macOS SDK paths
+  # macOS SDK (for native compiles)
   export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-  export CPATH=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include:/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk/usr/include/c++/v1
+  export CPATH="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include:/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk/usr/include/c++/v1"
 
-  # Homebrew-installed tools
-  export PATH="/opt/homebrew/opt/curl/bin:$PATH"
-  export PATH="/usr/local/opt/llvm/bin:$PATH"
-  export PATH="/usr/local/opt/coreutils/libexec/gnubin:$PATH"
-  export PATH="/usr/local/opt/openjdk/libexec/openjdk.jdk/Contents/Home/bin:$PATH"
+  # Homebrew keg-only / override bins (highest priority among these is openjdk,
+  # matching the original prepend order)
+  path=(
+    /usr/local/opt/openjdk/libexec/openjdk.jdk/Contents/Home/bin
+    /usr/local/opt/coreutils/libexec/gnubin
+    /usr/local/opt/llvm/bin
+    /opt/homebrew/opt/curl/bin
+    $path
+  )
 
-  # Yarn
-  export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+  # Yarn global bins
+  path=(
+    $HOME/.yarn/bin
+    $HOME/.config/yarn/global/node_modules/.bin
+    $path
+  )
 
-  # asdf (version manager)
-  if [[ -f /opt/homebrew/opt/asdf/libexec/asdf.sh ]]; then
-    . /opt/homebrew/opt/asdf/libexec/asdf.sh
-  fi
-
-  # Cargo-installed binaries (resolved from ~/.tool-versions)
-  local _rust_version
-  _rust_version=$(awk '$1 == "rust" {print $2}' "$HOME/.tool-versions" 2>/dev/null)
-  [[ -n "$_rust_version" ]] && export PATH="$PATH:$HOME/.asdf/installs/rust/$_rust_version/bin"
-
-  # .NET Core SDK tools
-  [[ -f ~/.asdf/plugins/dotnet-core/set-dotnet-home.zsh ]] && . ~/.asdf/plugins/dotnet-core/set-dotnet-home.zsh
-  export PATH="$PATH:$HOME/.dotnet/tools"
-
-  # Google Cloud SDK
-  [[ -s /opt/homebrew/share/google-cloud-sdk/path.zsh.inc ]] && . /opt/homebrew/share/google-cloud-sdk/path.zsh.inc
-
-  # Rancher Desktop
-  export PATH="$HOME/.rd/bin:$PATH"
-
-  # Wasmtime
+  # Wasmtime + Rancher Desktop
   export WASMTIME_HOME="$HOME/.wasmtime"
-  export PATH="$WASMTIME_HOME/bin:$PATH"
+  path=(
+    $WASMTIME_HOME/bin
+    $HOME/.rd/bin
+    $path
+  )
 
+  # Google Cloud SDK (PATH entries; completions are loaded in .zshrc)
+  [[ -s /opt/homebrew/share/google-cloud-sdk/path.zsh.inc ]] && \
+    . /opt/homebrew/share/google-cloud-sdk/path.zsh.inc
 fi
 
-# --- Additional tools ---
+# Extra tool bins (guarded — only added when present)
+[[ -d "$HOME/.opencode/bin" ]]                && path=("$HOME/.opencode/bin" $path)
+[[ -d "$HOME/.antigravity/antigravity/bin" ]] && path=("$HOME/.antigravity/antigravity/bin" $path)
 
-[[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
-[[ -d "$HOME/.antigravity/antigravity/bin" ]] && export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+# ============================================================================
+# Version managers
+# ============================================================================
 
-# --- Secrets (1Password) ---
+# pyenv — lazy: real init is deferred to the first `pyenv` invocation
+pyenv() {
+  unfunction pyenv
+  eval "$(command pyenv init -)"
+  command -v pyenv-virtualenv-init &>/dev/null && eval "$(pyenv virtualenv-init -)"
+  pyenv "$@"
+}
+
+if [[ "$OSTYPE" == darwin* ]]; then
+  # asdf
+  [[ -f /opt/homebrew/opt/asdf/libexec/asdf.sh ]] && . /opt/homebrew/opt/asdf/libexec/asdf.sh
+
+  # Rust toolchain bin for the version pinned in ~/.tool-versions
+  local _rust_version
+  _rust_version=$(awk '$1 == "rust" {print $2}' "$HOME/.tool-versions" 2>/dev/null)
+  [[ -n "$_rust_version" ]] && path=($path "$HOME/.asdf/installs/rust/$_rust_version/bin")
+
+  # .NET Core (asdf plugin) + global tools
+  [[ -f ~/.asdf/plugins/dotnet-core/set-dotnet-home.zsh ]] && . ~/.asdf/plugins/dotnet-core/set-dotnet-home.zsh
+  path=($path "$HOME/.dotnet/tools")
+fi
+
+# ============================================================================
+# Secrets (1Password)
+# ============================================================================
+
 # Anthropic API key for avante.nvim etc. Fetched from 1Password at login when
 # `op` is available and signed in; never stored on disk. Silent no-op otherwise.
 if command -v op >/dev/null 2>&1; then
   export ANTHROPIC_API_KEY="$(op read 'op://Personal/ANTHROPIC_API_KEY/password' 2>/dev/null)"
 fi
 
-# --- Nix profile (MUST be last) ---
+# ============================================================================
+# Nix profile (MUST be last)
+#
 # `brew shellenv` above runs macOS `path_helper`, which rebuilds PATH from
 # /etc/paths(.d) and drops the Nix profile dirs. Re-prepend them here, after
 # that has run, so Nix-provided tools win over Homebrew copies.
+# ============================================================================
+
 for _nixbin in \
   "$HOME/.nix-profile/bin" \
   "/etc/profiles/per-user/$USER/bin" \
   "/run/current-system/sw/bin" \
   "/nix/var/nix/profiles/default/bin"; do
-  [[ -d "$_nixbin" ]] && export PATH="$_nixbin:$PATH"
+  [[ -d "$_nixbin" ]] && path=("$_nixbin" $path)
 done
 unset _nixbin

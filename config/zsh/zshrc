@@ -1,25 +1,34 @@
 #
 # Interactive shell configuration — runs for every interactive session.
-# Plugins, completions, aliases, prompt, keybindings, shell functions.
+# Framework, completions, plugins, tool integrations, aliases, functions.
+# Environment/PATH live in .zprofile.
 #
 
-# --- Framework (Prezto) ---
+# ============================================================================
+# Framework (Prezto)
+# ============================================================================
 
-# Guard: only load with a real terminal (avoids tmux auto-start errors in non-tty contexts)
+# Guard: only load with a real terminal (avoids tmux auto-start errors when
+# zsh runs in a non-tty context, e.g. `vim :!cmd`).
 if [[ -t 0 && -s "${ZDOTDIR:-$HOME}/.zprezto/init.zsh" ]]; then
   source "${ZDOTDIR:-$HOME}/.zprezto/init.zsh"
 fi
 
-# --- Prompt ---
+# ============================================================================
+# Prompt
+# ============================================================================
 
 eval "$(starship init zsh)"
 
-# --- Completions ---
+# ============================================================================
+# Completions
+# ============================================================================
 
 fpath+=~/.zfunc
+
 # Cached compinit: the full security audit + dump rebuild is the single biggest
-# startup cost (~0.5s). Only run it once a day; otherwise fast-load (-C skips the
-# audit/recheck). Compile the dump to .zwc so it loads as bytecode.
+# startup cost (~0.5s). Run it fully only when the dump is >20h old; otherwise
+# fast-load (-C skips the audit/recheck). Compile the dump to .zwc bytecode.
 autoload -Uz compinit
 _zcd=${ZDOTDIR:-$HOME}/.zcompdump
 if [[ -n $_zcd(#qN.mh+20) ]]; then
@@ -28,15 +37,14 @@ if [[ -n $_zcd(#qN.mh+20) ]]; then
 else
   compinit -C -u -d "$_zcd"       # fresh enough: skip security check, load cache
 fi
-# Compile the dump to bytecode in the background if stale, for faster future loads.
 if [[ -s "$_zcd" && ( ! -s "$_zcd.zwc" || "$_zcd" -nt "$_zcd.zwc" ) ]]; then
-  zcompile "$_zcd" &!
+  zcompile "$_zcd" &!             # recompile bytecode in background when stale
 fi
 unset _zcd
 
-# Tool completions (must be after compinit).
-# Cache generated completions to ~/.zfunc instead of running the binary on every
-# startup (each `source <(tool completion zsh)` spawns a subprocess = slow).
+# Tool completions: cache the generated file to ~/.zfunc (on fpath) instead of
+# running the binary on every startup — each `tool completion zsh` spawns a
+# subprocess. Regenerated only when the cached file is missing.
 _compcache="${ZDOTDIR:-$HOME}/.zfunc"
 [[ -d $_compcache ]] || mkdir -p "$_compcache"
 _gen_comp() {  # $1 = tool, $2... = completion command
@@ -48,14 +56,16 @@ _gen_comp() {  # $1 = tool, $2... = completion command
 _gen_comp kubectl  kubectl completion zsh
 _gen_comp skaffold skaffold completion zsh
 unset _compcache; unfunction _gen_comp
-# (completions in ~/.zfunc are picked up automatically — it's already on fpath)
 
 # Google Cloud SDK completions
 [[ -s /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc ]] && \
   source /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc
 
-# --- Plugins (Zinit) ---
+# ============================================================================
+# Plugins (Zinit)
+# ============================================================================
 
+# Bootstrap zinit on first run
 if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
   print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
   command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
@@ -68,22 +78,25 @@ source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
 
+# zinit annexes
 zinit light-mode for \
   zdharma-continuum/zinit-annex-as-monitor \
   zdharma-continuum/zinit-annex-bin-gem-node \
   zdharma-continuum/zinit-annex-patch-dl \
   zdharma-continuum/zinit-annex-rust
 
+# Plugins
 zinit light zsh-users/zsh-completions
 zinit light Aloxaf/fzf-tab
 zinit light zsh-users/zsh-autosuggestions
 zinit light zdharma-continuum/fast-syntax-highlighting
 
-# --- Tool integrations ---
+# ============================================================================
+# Tool integrations
+# ============================================================================
 
-# FZF
+# fzf — keybindings/completion + per-command preview overrides
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
 _fzf_comprun() {
   local command=$1
   shift
@@ -95,36 +108,25 @@ _fzf_comprun() {
   esac
 }
 
-# Zoxide (cd replacement)
+# zoxide (cd replacement), direnv (per-dir env), atuin (shell history)
 command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
-
-# Direnv (per-directory env vars)
 command -v direnv &>/dev/null && eval "$(direnv hook zsh)"
+command -v atuin  &>/dev/null && eval "$(atuin init zsh)"
 
-# Atuin (better shell history)
-command -v atuin &>/dev/null && eval "$(atuin init zsh)"
-
-# iTerm2
-if [[ "$OSTYPE" == darwin* ]]; then
-  test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+# iTerm2 shell integration
+if [[ "$OSTYPE" == darwin* && -e "${HOME}/.iterm2_shell_integration.zsh" ]]; then
+  source "${HOME}/.iterm2_shell_integration.zsh"
 fi
 
-# GPG
-[[ -t 0 ]] && export GPG_TTY=$(tty)
+# ============================================================================
+# Aliases
+# ============================================================================
 
-# --- Aliases ---
-
+# Editor / misc
 alias v='nvim'
-alias watch='watch '
-alias ggpush='git pushc'
-alias ggpull='git pullc'
-alias ggpnp='git syncc'
-alias kctx='kubectl ctx'
-alias kns='kubectl ns'
-alias lg='lazygit'
-alias lzd='lazydocker'
+alias watch='watch '          # trailing space: expand the *next* word as an alias
 
-# Replace built-in tools with modern alternatives
+# Modern replacements for built-in tools
 alias cat='bat --paging=never'
 alias ls='eza --icons'
 alias ll='eza --icons -la'
@@ -134,11 +136,29 @@ alias top='btop'
 alias diff='delta'
 alias find='fd'
 
-# Dynamic kubectl alias with optional context/namespace
+# Git (custom aliases defined in git config)
+alias ggpush='git pushc'
+alias ggpull='git pullc'
+alias ggpnp='git syncc'
+
+# Kubernetes
+alias kctx='kubectl ctx'
+alias kns='kubectl ns'
+
+# Lazy TUIs
+alias lg='lazygit'
+alias lzd='lazydocker'
+
+# ============================================================================
+# Functions
+# ============================================================================
+
+# Dynamic `k` alias: kubectl with optional context/namespace from $KCTX/$KNS.
+# Re-evaluated before each prompt so it tracks changes to those vars.
 update_k_alias() {
   local k_alias="kubectl"
   [[ -n "$KCTX" ]] && k_alias+=" --context=$KCTX"
-  [[ -n "$KNS" ]] && k_alias+=" --namespace=$KNS"
+  [[ -n "$KNS" ]]  && k_alias+=" --namespace=$KNS"
   alias k="$k_alias"
 }
 update_k_alias
