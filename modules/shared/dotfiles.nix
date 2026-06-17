@@ -1,15 +1,20 @@
 { config, lib, ... }:
 let
-  # Neovim config entries to symlink verbatim. lazy-lock.json is intentionally
-  # EXCLUDED — see the seedLazyLock activation below.
-  nvimEntries = [ ".gitignore" ".neoconf.json" "init.lua" "lazyvim.json" "LICENSE" "lua" "README.md" "stylua.toml" ];
+  # Neovim config entries to symlink verbatim. lazy-lock.json and lazyvim.json
+  # are intentionally EXCLUDED — lazy/LazyVim WRITE them (plugin lock, enabled
+  # extras, "news seen" marker), so a read-only Nix symlink breaks updates and
+  # makes the changelog popup repeat. They're seeded writable on activation below.
+  nvimEntries = [ ".gitignore" ".neoconf.json" "init.lua" "LICENSE" "lua" "README.md" "stylua.toml" ];
+  # Files lazy/LazyVim own and must be able to write (seeded from the repo if absent).
+  nvimSeedFiles = [ "lazy-lock.json" "lazyvim.json" ];
 in
 {
   xdg.configFile = lib.mkMerge [
-    # Neovim (LazyVim) — config files symlinked verbatim, but lazy.nvim OWNS
-    # plugin management. lazy-lock.json is NOT symlinked (a read-only Nix symlink
-    # makes `:Lazy update` fail to write the lock); it's seeded writable on
-    # activation instead. Plugin installs live in ~/.local/share/nvim (writable).
+    # Neovim (LazyVim) — config files symlinked verbatim, but lazy/LazyVim OWN
+    # their state files (lazy-lock.json, lazyvim.json), which they must WRITE; a
+    # read-only Nix symlink breaks `:Lazy update`/`:LazyExtras` and makes the news
+    # popup repeat. Those are excluded here and seeded writable on activation.
+    # Plugin installs live in ~/.local/share/nvim (writable).
     (lib.listToAttrs (map
       (e: lib.nameValuePair "nvim/${e}" { source = ../../config/nvim + "/${e}"; })
       nvimEntries))
@@ -30,15 +35,20 @@ in
     }
   ];
 
-  # Seed lazy-lock.json from the repo if absent (fresh machine), then leave it to
-  # lazy. Copies only when missing, so `:Lazy update` edits are never clobbered.
-  home.activation.seedLazyLock = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    _lock="${config.xdg.configHome}/nvim/lazy-lock.json"
-    if [ ! -e "$_lock" ]; then
-      run cp ${../../config/nvim/lazy-lock.json} "$_lock"
-      run chmod u+w "$_lock"
-    fi
-  '';
+  # Seed lazy/LazyVim's writable state files from the repo if absent (fresh
+  # machine), then leave them to nvim. Copies only when missing, so in-editor
+  # edits (`:Lazy update`, `:LazyExtras`, news marker) are never clobbered.
+  home.activation.seedNvimState = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+    lib.concatMapStrings
+      (f: ''
+        _dst="${config.xdg.configHome}/nvim/${f}"
+        if [ ! -e "$_dst" ]; then
+          run cp ${../../config/nvim}/${f} "$_dst"
+          run chmod u+w "$_dst"
+        fi
+      '')
+      nvimSeedFiles
+  );
 
   # Monaco Nerd Font — Apple's Monaco is proprietary and has no Nerd Fonts
   # cask, so the patched Regular face is vendored in-repo and installed
