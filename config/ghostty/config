@@ -10,13 +10,14 @@
 # thin by default, which is why the unthickened glyphs looked fuzzy).
 #
 # Matching iTerm (Monaco NF 12, H/V spacing 1.0):
-#   font-size 13       : iTerm renders ~1pt larger at the same nominal size;
-#                        13 visually matches iTerm's 12. (tune 12.5–13.5)
+#   font-size 12       : iTerm renders ~1pt larger at the same nominal size,
+#                        but 13 read too big in practice; 12 matches best.
+#                        (tune 12–13)
 #   adjust-cell-height : Ghostty packs rows tighter than iTerm's default line
 #                        height for Monaco; +8% adds iTerm-like vertical room.
 #                        (tune 4%–12%; remove if rows feel too loose)
 font-family = "Monaco Nerd Font"
-font-size = 13
+font-size = 12
 font-synthetic-style = bold,italic,bold-italic
 font-thicken = true
 adjust-cell-height = 8%
