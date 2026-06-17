@@ -22,6 +22,14 @@ font-synthetic-style = bold,italic,bold-italic
 font-thicken = true
 adjust-cell-height = 8%
 
+# --- Grapheme width (fixes garbled/offset rows under tmux) ---
+# Ghostty 1.3 defaults to `unicode` width, but tmux and Bubble Tea TUIs
+# (Claude Code, lazygit, etc.) compute glyph width with legacy wcswidth/
+# go-runewidth. The mismatch desyncs the cursor column-by-column, corrupting
+# status/mode lines and duplicating rows. `legacy` forces POSIX wcswidth
+# tables so all three layers agree. (ghostty agent-deck#327)
+grapheme-width-method = legacy
+
 # --- Window appearance (migrated from iTerm: transparency 0.144, blur on) ---
 background-opacity = 0.86
 background-blur-radius = 20
