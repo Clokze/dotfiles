@@ -17,11 +17,38 @@ eval "$(starship init zsh)"
 # --- Completions ---
 
 fpath+=~/.zfunc
-autoload -Uz compinit && compinit -u
+# Cached compinit: the full security audit + dump rebuild is the single biggest
+# startup cost (~0.5s). Only run it once a day; otherwise fast-load (-C skips the
+# audit/recheck). Compile the dump to .zwc so it loads as bytecode.
+autoload -Uz compinit
+_zcd=${ZDOTDIR:-$HOME}/.zcompdump
+if [[ -n $_zcd(#qN.mh+20) ]]; then
+  compinit -u -d "$_zcd"          # dump older than 20h (or missing): full init
+  touch "$_zcd"
+else
+  compinit -C -u -d "$_zcd"       # fresh enough: skip security check, load cache
+fi
+# Compile the dump to bytecode in the background if stale, for faster future loads.
+if [[ -s "$_zcd" && ( ! -s "$_zcd.zwc" || "$_zcd" -nt "$_zcd.zwc" ) ]]; then
+  zcompile "$_zcd" &!
+fi
+unset _zcd
 
-# Tool completions (must be after compinit)
-command -v kubectl &>/dev/null && source <(kubectl completion zsh)
-command -v skaffold &>/dev/null && source <(skaffold completion zsh) 2>/dev/null
+# Tool completions (must be after compinit).
+# Cache generated completions to ~/.zfunc instead of running the binary on every
+# startup (each `source <(tool completion zsh)` spawns a subprocess = slow).
+_compcache="${ZDOTDIR:-$HOME}/.zfunc"
+[[ -d $_compcache ]] || mkdir -p "$_compcache"
+_gen_comp() {  # $1 = tool, $2... = completion command
+  local tool=$1; shift
+  command -v "$tool" &>/dev/null || return
+  local f="$_compcache/_$tool"
+  [[ -s $f ]] || "$@" >| "$f" 2>/dev/null
+}
+_gen_comp kubectl  kubectl completion zsh
+_gen_comp skaffold skaffold completion zsh
+unset _compcache; unfunction _gen_comp
+# (completions in ~/.zfunc are picked up automatically — it's already on fpath)
 
 # Google Cloud SDK completions
 [[ -s /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc ]] && \
