@@ -4,27 +4,29 @@ return {
   version = false,
   opts = {
     -- Default: drive the official Claude Code agent over ACP, which uses the
-    -- Claude subscription (CLAUDE_CODE_OAUTH_TOKEN). This is the sanctioned way
-    -- to use a Pro/Max subscription from a third-party editor — Anthropic bans
-    -- direct subscription-OAuth in third-party tools (avante's auth_type="max"),
-    -- but driving the real `claude` binary via ACP is allowed.
+    -- Claude subscription. This is the sanctioned way to use a Pro/Max sub from a
+    -- third-party editor — Anthropic bans direct subscription-OAuth in third-party
+    -- tools (avante's auth_type="max"), but driving the real `claude` binary via
+    -- ACP is allowed. avante ships a built-in "claude-code" ACP provider that
+    -- wraps the `claude` executable (the `claude-code-acp` bridge); we only
+    -- override its env to pass the subscription token + locate the binary.
     provider = "claude-code",
     acp_providers = {
       ["claude-code"] = {
-        command = "claude-code-acp", -- from pkgs.claude-code-acp (on PATH via Nix)
-        args = {},
+        command = "claude-code-acp", -- ACP bridge (npm @zed-industries/claude-code-acp)
         env = {
           NODE_NO_WARNINGS = "1",
-          -- Subscription auth (preferred). Generated via `claude setup-token`,
-          -- stored in 1Password, exported by .zprofile. Falls back to the API
-          -- key if the OAuth token isn't present.
+          ACP_PATH_TO_CLAUDE_CODE_EXECUTABLE = vim.fn.exepath("claude"),
+          ACP_PERMISSION_MODE = "acceptEdits",
+          -- Subscription auth: generated via `claude setup-token`, stored in
+          -- 1Password, loaded into the env by the .zshrc nvim wrapper.
           CLAUDE_CODE_OAUTH_TOKEN = os.getenv("CLAUDE_CODE_OAUTH_TOKEN"),
         },
       },
     },
 
-    -- API-key providers kept available as a fallback (switch in-session with the
-    -- avante model picker). These use ANTHROPIC_API_KEY (pay-per-use).
+    -- API-key providers kept available as a fallback (switch in-session with
+    -- :AvanteSwitchProvider). These use ANTHROPIC_API_KEY (pay-per-use).
     providers = {
       claude = {
         endpoint = "https://api.anthropic.com",
@@ -39,7 +41,10 @@ return {
       enable_claude_text_editor_tool_mode = true,
     },
   },
-  build = "make",
+  -- Build the native libs from source (cargo) instead of downloading a prebuilt
+  -- release — the download hits GitHub's unauthenticated API rate limit and
+  -- fails. Source build is reproducible and rate-limit-free (needs cargo on PATH).
+  build = "make BUILD_FROM_SOURCE=true",
   dependencies = {
     "nvim-treesitter/nvim-treesitter",
     "stevearc/dressing.nvim",

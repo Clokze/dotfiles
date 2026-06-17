@@ -74,16 +74,15 @@ if [[ "$OSTYPE" == darwin* ]]; then
   done
   unset _brew
 
-  # macOS SDK (for native compiles). Derive the path from xcrun so it tracks the
-  # installed Xcode/CLT version instead of hardcoding an SDK version that won't
-  # exist on another machine.
+  # macOS SDK root, derived from xcrun (tracks the installed Xcode/CLT version).
+  # NOTE: do NOT also export CPATH to the SDK include dirs — that mis-injects the
+  # C headers into C++ compiles and breaks native builds (cc-rs crates fail with
+  # "unknown type name 'uint64_t'"). clang/cargo resolve includes from SDKROOT
+  # (or xcrun) on their own; CPATH is unnecessary and harmful here.
   if (( $+commands[xcrun] )); then
     local _sdkroot
     _sdkroot=$(xcrun --show-sdk-path 2>/dev/null)
-    if [[ -n "$_sdkroot" ]]; then
-      export SDKROOT="$_sdkroot"
-      export CPATH="$_sdkroot/usr/include:$_sdkroot/usr/include/c++/v1"
-    fi
+    [[ -n "$_sdkroot" ]] && export SDKROOT="$_sdkroot"
     unset _sdkroot
   fi
 
