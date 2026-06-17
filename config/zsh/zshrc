@@ -108,8 +108,8 @@ _fzf_comprun() {
   esac
 }
 
-# zoxide (cd replacement), direnv (per-dir env), atuin (shell history)
-command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
+# direnv (per-dir env), atuin (shell history). zoxide is initialized LAST,
+# at the end of this file — see the note there.
 command -v direnv &>/dev/null && eval "$(direnv hook zsh)"
 command -v atuin  &>/dev/null && eval "$(atuin init zsh)"
 
@@ -170,3 +170,12 @@ precmd_functions+=(update_k_alias)
 # authenticates through the already-logged-in `claude` CLI it wraps, so no
 # ANTHROPIC_API_KEY / CLAUDE_CODE_OAUTH_TOKEN env var is needed. (`v` -> nvim is
 # a plain alias in the Aliases section.)
+
+# ============================================================================
+# zoxide (kept last)
+# ============================================================================
+
+# zoxide installs a precmd hook to track directory frequency. Its doctor warns
+# unless it initializes after everything else that registers precmd hooks (e.g.
+# update_k_alias above), so this stays at the very end of the file.
+command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
