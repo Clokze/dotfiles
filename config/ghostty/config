@@ -8,10 +8,18 @@
 # home-manager). Ghostty synthesizes the missing bold/italic faces, and
 # font-thicken matches iTerm's heavier macOS rendering (Core Text renders
 # thin by default, which is why the unthickened glyphs looked fuzzy).
+#
+# Matching iTerm (Monaco NF 12, H/V spacing 1.0):
+#   font-size 13       : iTerm renders ~1pt larger at the same nominal size;
+#                        13 visually matches iTerm's 12. (tune 12.5–13.5)
+#   adjust-cell-height : Ghostty packs rows tighter than iTerm's default line
+#                        height for Monaco; +8% adds iTerm-like vertical room.
+#                        (tune 4%–12%; remove if rows feel too loose)
 font-family = "Monaco Nerd Font"
-font-size = 12
+font-size = 13
 font-synthetic-style = bold,italic,bold-italic
 font-thicken = true
+adjust-cell-height = 8%
 
 # --- Window appearance (migrated from iTerm: transparency 0.144, blur on) ---
 background-opacity = 0.86
