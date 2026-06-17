@@ -6,10 +6,10 @@
     recursive = true;
   };
 
-  # tmux — verbatim modular config + top-level ~/.tmux.conf.
+  # tmux — verbatim modular config. tmux >=3.1 reads ~/.config/tmux/tmux.conf
+  # natively, so no legacy ~/.tmux.conf loader is needed.
   xdg.configFile."tmux" = {
     source = ../../config/tmux;
     recursive = true;
   };
-  home.file.".tmux.conf".source = ../../config/tmux/dot-tmux.conf;
 }

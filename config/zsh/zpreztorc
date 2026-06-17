@@ -37,10 +37,6 @@ zstyle ':prezto:module:osx:man' dash-keyword 'manpages'
 # SSH identities
 zstyle ':prezto:module:ssh:load' identities 'id_rsa' 'id_rsa2' 'id_github'
 
-# Syntax highlighting: warn on rm -rf
-zstyle ':prezto:module:syntax-highlighting' pattern \
-  'rm*-rf*' 'fg=white,bold,bg=red'
-
 # Terminal titles
 zstyle ':prezto:module:terminal' auto-title 'yes'
 zstyle ':prezto:module:terminal:window-title' format '%n@%m: %s'
