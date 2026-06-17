@@ -154,10 +154,15 @@ fi
 # Secrets (1Password)
 # ============================================================================
 
-# Anthropic API key for avante.nvim etc. Fetched from 1Password at login when
-# `op` is available and signed in; never stored on disk. Silent no-op otherwise.
+# Anthropic credentials, fetched from 1Password at login when `op` is available
+# and signed in; never stored on disk. Silent no-op otherwise.
+#  - ANTHROPIC_API_KEY:       pay-per-use API (avante fallback providers)
+#  - CLAUDE_CODE_OAUTH_TOKEN: Claude subscription (avante ACP via Claude Code).
+#                             Generate once with `claude setup-token`, then store
+#                             it in 1Password at op://Personal/CLAUDE_CODE_OAUTH_TOKEN.
 if command -v op >/dev/null 2>&1; then
   export ANTHROPIC_API_KEY="$(op read 'op://Personal/ANTHROPIC_API_KEY/password' 2>/dev/null)"
+  export CLAUDE_CODE_OAUTH_TOKEN="$(op read 'op://Personal/CLAUDE_CODE_OAUTH_TOKEN/credential' 2>/dev/null)"
 fi
 
 # ============================================================================

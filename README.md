@@ -13,6 +13,10 @@ Reproducible macOS/Linux setup via Nix (nix-darwin + home-manager).
 3. Run: `./scripts/bootstrap.sh macbook-personal` (or `macbook-work`).
 4. Open a new terminal.
 5. Install Xcode manually from the App Store (not managed here — too large via mas).
+6. Claude subscription token (for avante's Claude Code ACP provider): run
+   `claude setup-token`, then store the result in 1Password at
+   `op://Personal/CLAUDE_CODE_OAUTH_TOKEN`.
+7. Log into Setapp to restore subscription apps (no CLI/declarative install).
 
 ## Daily use
 - Apply changes: `just switch` (or `just switch macbook-personal`)
@@ -27,5 +31,11 @@ Reproducible macOS/Linux setup via Nix (nix-darwin + home-manager).
 - `~/.ssh/config` is intentionally NOT managed by Nix (it holds tool-managed
   blocks + already points at the 1Password agent).
 - Git commits are signed via the 1Password SSH agent (`op-ssh-sign`).
+- Claude Code (`claude`) and its ACP bridge (`@zed-industries/claude-code-acp`,
+  used by avante.nvim) are installed via Anthropic's installer + npm, NOT Nix —
+  nixpkgs/brew lag behind. `claude` self-updates (`claude update`); update the
+  bridge with `npm update -g @zed-industries/claude-code-acp`. avante uses the
+  Claude subscription via this ACP bridge (sanctioned), with the API-key
+  providers as a fallback.
 - Homebrew is managed declaratively (`modules/darwin/homebrew.nix`) with
   `cleanup = "zap"` — anything not listed there is removed on `switch`.

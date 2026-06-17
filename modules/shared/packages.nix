@@ -13,6 +13,9 @@
     lazygit lazydocker
     # Editors / multiplexers
     neovim tmux tmuxinator
+    # NOTE: claude-code (and its ACP bridge) are intentionally NOT managed by
+    # Nix — installed via Anthropic's own installer so they self-update (nixpkgs
+    # lags behind). See scripts/bootstrap.sh. Both live under ~/.local/bin.
     # System / monitoring
     htop btop bandwhich hyperfine
     # Network

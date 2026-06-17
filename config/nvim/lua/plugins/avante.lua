@@ -3,10 +3,28 @@ return {
   event = "VeryLazy",
   version = false,
   opts = {
-    -- Native Anthropic (Claude) provider. Reads the API key from the
-    -- ANTHROPIC_API_KEY environment variable (provided via 1Password / op —
-    -- never hardcode it here). No Vertex/employer endpoint.
-    provider = "claude",
+    -- Default: drive the official Claude Code agent over ACP, which uses the
+    -- Claude subscription (CLAUDE_CODE_OAUTH_TOKEN). This is the sanctioned way
+    -- to use a Pro/Max subscription from a third-party editor — Anthropic bans
+    -- direct subscription-OAuth in third-party tools (avante's auth_type="max"),
+    -- but driving the real `claude` binary via ACP is allowed.
+    provider = "claude-code",
+    acp_providers = {
+      ["claude-code"] = {
+        command = "claude-code-acp", -- from pkgs.claude-code-acp (on PATH via Nix)
+        args = {},
+        env = {
+          NODE_NO_WARNINGS = "1",
+          -- Subscription auth (preferred). Generated via `claude setup-token`,
+          -- stored in 1Password, exported by .zprofile. Falls back to the API
+          -- key if the OAuth token isn't present.
+          CLAUDE_CODE_OAUTH_TOKEN = os.getenv("CLAUDE_CODE_OAUTH_TOKEN"),
+        },
+      },
+    },
+
+    -- API-key providers kept available as a fallback (switch in-session with the
+    -- avante model picker). These use ANTHROPIC_API_KEY (pay-per-use).
     providers = {
       claude = {
         endpoint = "https://api.anthropic.com",

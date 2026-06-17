@@ -3,6 +3,9 @@
   system.stateVersion = 5;
   nixpkgs.hostPlatform = "aarch64-darwin";
 
+  # Allow unfree packages (e.g. claude-code, terraform, some fonts/drivers).
+  nixpkgs.config.allowUnfree = true;
+
   # This machine uses Determinate Nix, which manages the Nix installation via
   # its own daemon. Tell nix-darwin not to manage Nix (required, else activation
   # aborts). Determinate already enables flakes + nix-command, so we don't set
