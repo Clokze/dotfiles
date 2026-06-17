@@ -4,8 +4,14 @@
 # List built-in themes: `ghostty +list-themes`. Show all options: `ghostty +show-config --default --docs`.
 
 # --- Font (migrated from iTerm: MonacoNF 12) ---
+# Monaco Nerd Font is a Regular-only patched face (vendored + installed via
+# home-manager). Ghostty synthesizes the missing bold/italic faces, and
+# font-thicken matches iTerm's heavier macOS rendering (Core Text renders
+# thin by default, which is why the unthickened glyphs looked fuzzy).
 font-family = "Monaco Nerd Font"
 font-size = 12
+font-synthetic-style = bold,italic,bold-italic
+font-thicken = true
 
 # --- Window appearance (migrated from iTerm: transparency 0.144, blur on) ---
 background-opacity = 0.86
@@ -14,7 +20,7 @@ background-blur-radius = 20
 # --- Theme ---
 # Catppuccin Macchiato — migrated from the iTerm preset of the same name.
 # Verified identical: bg #24273a, fg #cad3f5. Ghostty ships this built-in.
-theme = catppuccin-macchiato
+theme = Catppuccin Macchiato
 
 # --- Cursor ---
 cursor-style = block

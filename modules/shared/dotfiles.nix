@@ -18,4 +18,11 @@
     source = ../../config/ghostty;
     recursive = true;
   };
+
+  # Monaco Nerd Font — Apple's Monaco is proprietary and has no Nerd Fonts
+  # cask, so the patched Regular face is vendored in-repo and installed
+  # declaratively. Regular-only: Ghostty synthesizes bold/italic (see
+  # font-synthetic-style in config/ghostty/config).
+  home.file."Library/Fonts/MonacoNerdFont-Regular.ttf".source =
+    ../../config/fonts/MonacoNerdFont-Regular.ttf;
 }
