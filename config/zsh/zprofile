@@ -114,8 +114,6 @@ if [[ "$OSTYPE" == darwin* ]]; then
   export WASMTIME_HOME="$HOME/.wasmtime"
   export PATH="$WASMTIME_HOME/bin:$PATH"
 
-  # SSL key log
-  export SSLKEYLOGFILE=~/.ssl-key.log
 fi
 
 # --- Additional tools ---
@@ -123,9 +121,12 @@ fi
 [[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
 [[ -d "$HOME/.antigravity/antigravity/bin" ]] && export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
-
-# Added by Antigravity CLI installer
-export PATH="/Users/arcade/.local/bin:$PATH"
+# --- Secrets (1Password) ---
+# Anthropic API key for avante.nvim etc. Fetched from 1Password at login when
+# `op` is available and signed in; never stored on disk. Silent no-op otherwise.
+if command -v op >/dev/null 2>&1; then
+  export ANTHROPIC_API_KEY="$(op read 'op://Personal/ANTHROPIC_API_KEY/password' 2>/dev/null)"
+fi
 
 # --- Nix profile (MUST be last) ---
 # `brew shellenv` above runs macOS `path_helper`, which rebuilds PATH from

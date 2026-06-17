@@ -143,7 +143,3 @@ update_k_alias() {
 }
 update_k_alias
 precmd_functions+=(update_k_alias)
-
-
-# Added by Antigravity CLI installer
-export PATH="/Users/arcade/.local/bin:$PATH"

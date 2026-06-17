@@ -3,15 +3,18 @@ return {
   event = "VeryLazy",
   version = false,
   opts = {
-    provider = "vertex_claude",
+    -- Native Anthropic (Claude) provider. Reads the API key from the
+    -- ANTHROPIC_API_KEY environment variable (provided via 1Password / op —
+    -- never hardcode it here). No Vertex/employer endpoint.
+    provider = "claude",
     providers = {
-      vertex_claude = {
-        endpoint = "https://europe-west1-aiplatform.googleapis.com/v1/projects/em-claude-code-assistance/locations/europe-west1/publishers/anthropic/models",
+      claude = {
+        endpoint = "https://api.anthropic.com",
         model = "claude-sonnet-4-6",
       },
-      vertex_opus = {
-        __inherited_from = "vertex_claude",
-        model = "claude-opus-4-6",
+      claude_opus = {
+        __inherited_from = "claude",
+        model = "claude-opus-4-8",
       },
     },
     behaviour = {
