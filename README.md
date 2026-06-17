@@ -12,7 +12,10 @@ Reproducible macOS/Linux setup via Nix (nix-darwin + home-manager).
 2. Clone this repo to `~/Documents/playground/dotfiles`.
 3. Run: `./scripts/bootstrap.sh macbook-personal` (or `macbook-work`).
 4. Open a new terminal.
-5. Install Xcode manually from the App Store (not managed here — too large via mas).
+5. Install App Store apps manually (incl. Xcode). Nix can't install them (no
+   hash-addressable source — only Apple's authenticated store can), and the
+   `mas` CLI is too brittle alongside Homebrew auto-update, so they're
+   unmanaged. The list to reinstall is in `modules/darwin/homebrew.nix`.
 6. Claude subscription token (for avante's Claude Code ACP provider): run
    `claude setup-token`, then store the result in 1Password at
    `op://Personal/CLAUDE_CODE_OAUTH_TOKEN`.
