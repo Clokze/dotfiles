@@ -27,8 +27,6 @@ return {
     "stevearc/dressing.nvim",
     "nvim-lua/plenary.nvim",
     "MunifTanjim/nui.nvim",
-    "echasnovski/mini.pick",
-    "nvim-telescope/telescope.nvim",
     "hrsh7th/nvim-cmp",
     "ibhagwan/fzf-lua",
     "nvim-tree/nvim-web-devicons",
