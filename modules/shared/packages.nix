@@ -28,6 +28,7 @@
     podman qemu lima
     # Misc utils
     sd pv watch qrencode imagemagick ffmpeg just
+    chafa  # terminal image rendering (Kitty placeholders work in tmux+Ghostty)
     # Coreutils / GNU (cross-platform-safe set)
     coreutils gnused gnutar gawk findutils
   ];
