@@ -1,0 +1,44 @@
+# Ghostty configuration
+# Multiplexing (splits/sessions/tabs) is handled by tmux, so Ghostty is kept
+# as a minimal, fast GPU renderer. Reload after edits: cmd+shift+, or restart.
+# List built-in themes: `ghostty +list-themes`. Show all options: `ghostty +show-config --default --docs`.
+
+# --- Font (migrated from iTerm: MonacoNF 12) ---
+font-family = "Monaco Nerd Font"
+font-size = 12
+
+# --- Window appearance (migrated from iTerm: transparency 0.144, blur on) ---
+background-opacity = 0.86
+background-blur-radius = 20
+
+# --- Theme ---
+# Catppuccin Macchiato — migrated from the iTerm preset of the same name.
+# Verified identical: bg #24273a, fg #cad3f5. Ghostty ships this built-in.
+theme = catppuccin-macchiato
+
+# --- Cursor ---
+cursor-style = block
+cursor-style-blink = false
+
+# --- macOS / chrome ---
+# tmux owns window management; keep native chrome minimal.
+macos-titlebar-style = tabs
+macos-option-as-alt = true
+window-padding-x = 4
+window-padding-y = 4
+
+# --- Shell integration ---
+# `detect` injects OSC 133 prompt marks; tmux 3.4+ consumes them natively
+# (Model A — tmux owns prompt navigation via copy-mode previous/next-prompt),
+# so no tmux `allow-passthrough` is needed.
+#   no-cursor    : tmux/vim own the cursor shape, not Ghostty.
+#   ssh-terminfo : inject Ghostty's terminfo into remote hosts, fixing the
+#                  `'xterm-ghostty': unknown terminal type` error over SSH.
+#   ssh-env      : propagate TERM into SSH sessions as a graceful fallback.
+shell-integration = detect
+shell-integration-features = no-cursor,ssh-env,ssh-terminfo
+
+# --- Correctness for tmux ---
+# Report a truecolor-capable terminal so tmux + apps negotiate RGB cleanly.
+# (Pairs with `terminal-features ...:RGB` in tmux core.conf.)
+term = xterm-256color

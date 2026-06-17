@@ -36,6 +36,7 @@
       "1password-cli"
       "raycast"
       "iterm2"
+      "ghostty"
       "visual-studio-code"
       "sublime-text"
       "sublime-merge"

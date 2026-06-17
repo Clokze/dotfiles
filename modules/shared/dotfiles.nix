@@ -12,4 +12,10 @@
     source = ../../config/tmux;
     recursive = true;
   };
+
+  # Ghostty — minimal GPU renderer; tmux handles multiplexing.
+  xdg.configFile."ghostty" = {
+    source = ../../config/ghostty;
+    recursive = true;
+  };
 }
