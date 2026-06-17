@@ -69,34 +69,15 @@
       "setapp"
     ];
 
-    # Mac App Store apps. brew bundle (invoked by nix-darwin) installs these via
-    # `mas`. nix-darwin ships mas 6.0.1, which handles already-installed apps
-    # correctly; Homebrew's mas 7.0.0 must NOT be installed (it shadows 6.0.1 and
-    # fails the bundle), so 'mas' is intentionally absent from `brews` above.
-    masApps = {
-      "1Password for Safari" = 1569813296;
-      "Amphetamine" = 937984704;
-      "AdGuard Mini" = 1440147259;
-      "Consent-O-Matic" = 1606897889;
-      "Numbers" = 409203825;
-      "Pages" = 409201541;
-      "Keynote" = 409183694;
-      "WireGuard" = 1451685025;
-      "iHosts" = 1102004240;
-      "Windows App" = 1295203466;
-      "Darkroom" = 953286746;
-      "Gyroflow" = 6447994244;
-      "GarageBand" = 682658836;
-      "Goodnotes" = 1444383602;
-      "Divvy" = 413857545;
-      "FruitJuice" = 671736912;
-      "Noir" = 1592917505;
-      "ScreenBrush" = 1233965871;
-      "Keystroke Pro" = 1572206224;
-      "PPTControl Desktop" = 1627913245;
-      "Microsoft To Do" = 1274495053;
-      "Discovery" = 1381004916;
-      "Raycast Companion" = 6738274497;
-    };
+    # Mac App Store apps are NOT managed here. With homebrew autoUpdate enabled,
+    # `brew bundle`'s mas step fails (the auto-update phase breaks mas), aborting
+    # the whole bundle. Keeping autoUpdate is the priority, so App Store apps are
+    # installed/updated manually instead. Reference list (install via App Store):
+    #
+    #   1Password for Safari, Amphetamine, AdGuard Mini, Consent-O-Matic, Numbers,
+    #   Pages, Keynote, WireGuard, iHosts, Windows App, Darkroom, Gyroflow,
+    #   GarageBand, Goodnotes, Divvy, FruitJuice, Noir, ScreenBrush, Keystroke Pro,
+    #   PPTControl Desktop, Microsoft To Do, Discovery, Raycast Companion
+    # masApps = { };  # intentionally unmanaged
   };
 }
